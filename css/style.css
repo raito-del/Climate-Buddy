@@ -19,6 +19,7 @@ body {
   margin: 0;
   min-height: 100vh;
   position: relative;
+  overflow-x: hidden;
   color: #fff;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: linear-gradient(160deg, var(--bg1), var(--bg2));
@@ -26,25 +27,81 @@ body {
               --vest 1.4s ease, --vest-dark 1.4s ease;
 }
 
-/* Sun glow for warm and hot weather */
+/* ---------- Sun (warm, hot, heatwave): slowly grows stronger ---------- */
 body::before {
+  content: "";
+  position: fixed;
+  top: -170px;
+  right: -170px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: scale(.7);
+  background: radial-gradient(circle,
+    rgba(255, 246, 190, .95) 0%,
+    rgba(255, 205, 70, .55) 28%,
+    rgba(255, 160, 40, 0) 62%);
+  transition: opacity 2.5s ease, transform 2.5s ease;
+  animation: sunPulse 7s ease-in-out infinite;
+}
+body.theme-warm::before     { opacity: .55; transform: scale(.9); }
+body.theme-hot::before      { opacity: .8;  transform: scale(1); }
+body.theme-heatwave::before { opacity: 1;   transform: scale(1.15); animation-duration: 3.5s; }
+
+@keyframes sunPulse {
+  50% { filter: brightness(1.12); }
+}
+
+/* ---------- Heat haze (warm, hot, heatwave) and snow (freezing, very cold) ---------- */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(circle at 85% 8%, rgba(255, 230, 120, .4), transparent 45%);
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 2.5s ease;
+  background: repeating-linear-gradient(to top,
+    rgba(255, 150, 70, 0) 0px,
+    rgba(255, 150, 70, .16) 22px,
+    rgba(255, 150, 70, 0) 44px);
+  background-size: 100% 88px;
+  animation: haze 4s linear infinite;
 }
-body.theme-warm::before,
-body.theme-hot::before,
-body.theme-heatwave::before { opacity: 1; }
-body.theme-heatwave::before {
-  background: radial-gradient(circle at 85% 8%, rgba(255, 200, 80, .55), transparent 50%);
+body.theme-warm::after     { opacity: .35; }
+body.theme-hot::after      { opacity: .6; }
+body.theme-heatwave::after { opacity: 1; animation-duration: 2.5s; }
+
+@keyframes haze {
+  from { background-position: 0 0; }
+  to   { background-position: 0 -88px; }
 }
 
-/* Theme per temperature band */
+/* Snow: several dots in one tile, repeated over the whole screen */
+body.theme-freezing::after,
+body.theme-verycold::after {
+  opacity: 1;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #ffffff 50%, transparent 52%),
+    radial-gradient(2px 2px at 80px 120px, #ffffff 50%, transparent 52%),
+    radial-gradient(4px 4px at 150px 60px, #ffffff 50%, transparent 52%),
+    radial-gradient(2px 2px at 40px 170px, #ffffff 50%, transparent 52%),
+    radial-gradient(3px 3px at 120px 150px, #ffffff 50%, transparent 52%),
+    radial-gradient(2px 2px at 180px 10px, #ffffff 50%, transparent 52%);
+  background-size: 200px 200px;
+  animation: snowfall 12s linear infinite;
+}
+body.theme-verycold::after { opacity: .6; animation-duration: 16s; }
+
+@keyframes snowfall {
+  from { background-position: 0 0; }
+  to   { background-position: 0 200px; }
+}
+
+/* ---------- Theme per temperature band ---------- */
 .theme-freezing { --bg1: #9ad8ff; --bg2: #1b3a6b; --accent: #d7f1ff; --vest: #2d6fb5; --vest-dark: #1b4a7d; }
 .theme-verycold { --bg1: #5fa8d3; --bg2: #1f4e79; --accent: #bde4ff; --vest: #4a9bd0; --vest-dark: #2a6a97; }
 .theme-cool     { --bg1: #6bb5a8; --bg2: #245b5a; --accent: #c4f2ea; --vest: #2f9a85; --vest-dark: #1c6a5c; }
@@ -53,7 +110,7 @@ body.theme-heatwave::before {
 .theme-hot      { --bg1: #f57c3a; --bg2: #8a2b1a; --accent: #ffd2b8; --vest: #e0822a; --vest-dark: #a85a18; }
 .theme-heatwave { --bg1: #ff3b2f; --bg2: #4a0b0b; --accent: #ffc2bd; --vest: #e0822a; --vest-dark: #a85a18; }
 
-/* Layout */
+/* ---------- Layout ---------- */
 .app {
   position: relative;
   z-index: 1;
@@ -70,7 +127,7 @@ header.top {
   justify-content: space-between;
 }
 
-.brand { font-size: 22px; font-weight: 700; }
+.brand { font-size: 22px; font-weight: 700; letter-spacing: .3px; }
 .brand small { display: block; font-size: 13px; opacity: .8; font-weight: 400; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -93,14 +150,27 @@ button {
   cursor: pointer;
   font-size: 14px;
   font-family: inherit;
-  transition: background .3s, transform .2s;
+  transition: background .3s, transform .2s, box-shadow .3s;
 }
-button:hover { background: rgba(255, 255, 255, .34); transform: translateY(-1px); }
+button:hover {
+  background: rgba(255, 255, 255, .34);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .15);
+}
+button:active { transform: translateY(0) scale(.98); }
 button.active { background: rgba(255, 255, 255, .5); }
 
-.locline { font-size: 13px; opacity: .85; margin: 10px 0 0; }
+.locline {
+  font-size: 13px;
+  opacity: .9;
+  margin: 10px 0 0;
+  padding: 6px 12px;
+  display: inline-block;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .12);
+}
 
-/* DEMO / LIVE switch */
+/* ---------- DEMO / LIVE switch ---------- */
 .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .switch span {
@@ -121,10 +191,11 @@ button.active { background: rgba(255, 255, 255, .5); }
   background: #fff;
   border-radius: 50%;
   transition: transform .3s;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
 }
 .switch input:checked + span::before { transform: translateX(22px); }
 
-/* Pages */
+/* ---------- Pages ---------- */
 .page { display: none; }
 .page.active { display: block; animation: fadeIn .5s ease; }
 @keyframes fadeIn {
@@ -132,7 +203,7 @@ button.active { background: rgba(255, 255, 255, .5); }
   to { opacity: 1; transform: none; }
 }
 
-/* Hero with panda */
+/* ---------- Hero with panda ---------- */
 .hero {
   display: flex;
   flex-wrap: wrap;
@@ -143,7 +214,8 @@ button.active { background: rgba(255, 255, 255, .5); }
   padding: 22px;
   border-radius: 28px;
   background: rgba(255, 255, 255, .14);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .12);
 }
 
 .stage { position: relative; width: 280px; height: 373px; }
@@ -156,6 +228,7 @@ button.active { background: rgba(255, 255, 255, .5); }
   cursor: grab;
   touch-action: none;
   transition: transform .2s ease-out;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .18));
 }
 #panda * { pointer-events: none; }
 
@@ -170,17 +243,27 @@ button.active { background: rgba(255, 255, 255, .5); }
 }
 
 .readout { min-width: 240px; text-align: center; }
+
 #temp {
   font-size: 72px;
   font-weight: 700;
   line-height: 1;
   font-family: ui-monospace, Menlo, Consolas, monospace;
+  background: linear-gradient(180deg, #ffffff 30%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-#label { font-size: 22px; margin-top: 8px; color: var(--accent); font-weight: 600; }
-#meta { margin-top: 10px; font-size: 14px; opacity: .9; }
+#label {
+  font-size: 22px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-weight: 600;
+}
+#meta { margin-top: 10px; font-size: 14px; opacity: .92; max-width: 320px; margin-inline: auto; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 
-/* Panda poses */
+/* ---------- Panda poses and body motion ---------- */
 #figure { transition: transform .4s ease; }
 #figure .pose { transition: opacity .4s; }
 #figure.stand #pose-sit { display: none; }
@@ -194,7 +277,6 @@ button.active { background: rgba(255, 255, 255, .5); }
 
 #headTrack { transform-origin: 150px 150px; transition: transform .3s ease-out; }
 
-/* Body motion */
 .breathe {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -214,7 +296,7 @@ button.active { background: rgba(255, 255, 255, .5); }
   to { transform: translateX(2px); }
 }
 
-/* Face: eyelids and blinking */
+/* ---------- Face: eyelids and blinking ---------- */
 .lidwrap {
   transform-box: fill-box;
   transform-origin: 50% 0;
@@ -247,7 +329,7 @@ button.active { background: rgba(255, 255, 255, .5); }
 .cheek { transition: opacity .6s ease; opacity: 0; }
 #panda.blush .cheek { opacity: .85; }
 
-/* Equipment: hidden by default, shown by JS */
+/* ---------- Equipment (hidden by default, shown by JS) ---------- */
 .eq { transition: opacity .6s ease; opacity: 0; }
 
 .fanWobble {
@@ -314,13 +396,14 @@ button.active { background: rgba(255, 255, 255, .5); }
   to { transform: translateY(380px); }
 }
 
-/* Cards and grids */
+/* ---------- Cards and grids ---------- */
 .card {
   background: rgba(255, 255, 255, .14);
   border-radius: 22px;
   padding: 20px;
   margin-bottom: 18px;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
 }
 .card h2 { margin: 0 0 6px; font-size: 19px; }
 .muted { opacity: .75; font-size: 13px; }
@@ -339,10 +422,19 @@ input[type=file] { font-size: 14px; max-width: 100%; }
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
+
 .stat {
   background: rgba(255, 255, 255, .14);
   border-radius: 18px;
   padding: 14px;
+  backdrop-filter: blur(6px);
+  transition: transform .3s ease, background .3s ease, box-shadow .3s ease;
+  animation: rise .6s ease both;
+}
+.stat:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, .22);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .12);
 }
 .stat .k { font-size: 12px; opacity: .8; }
 .stat .v {
@@ -353,7 +445,23 @@ input[type=file] { font-size: 14px; max-width: 100%; }
 }
 .stat .s { font-size: 12px; opacity: .75; }
 
-/* 7-day forecast */
+/* Cards appear one after another */
+.stat:nth-child(1) { animation-delay: .05s; }
+.stat:nth-child(2) { animation-delay: .12s; }
+.stat:nth-child(3) { animation-delay: .19s; }
+.stat:nth-child(4) { animation-delay: .26s; }
+.stat:nth-child(5) { animation-delay: .33s; }
+.stat:nth-child(6) { animation-delay: .40s; }
+.stat:nth-child(7) { animation-delay: .47s; }
+.stat:nth-child(8) { animation-delay: .54s; }
+.stat:nth-child(9) { animation-delay: .61s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 7-day forecast ---------- */
 .weekGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
@@ -366,9 +474,21 @@ input[type=file] { font-size: 14px; max-width: 100%; }
   padding: 14px 10px;
   text-align: center;
   backdrop-filter: blur(6px);
+  transition: transform .3s ease, background .3s ease;
+  animation: rise .6s ease both;
 }
+.dayCard:hover { transform: translateY(-4px); background: rgba(255, 255, 255, .22); }
 .dayCard .dn { font-weight: 600; font-size: 14px; }
-.dayCard .ic { font-size: 34px; margin: 6px 0; }
+.dayCard .ic {
+  font-size: 34px;
+  margin: 6px 0;
+  display: inline-block;
+  animation: floaty 3.5s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
 .dayCard .hi { font-size: 24px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .dayCard .lo { opacity: .7; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .dayCard .vd { font-size: 12px; margin-top: 8px; color: var(--accent); font-weight: 600; }
@@ -385,15 +505,16 @@ input[type=file] { font-size: 14px; max-width: 100%; }
 }
 .barFill {
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), #ffffff);
   border-radius: 99px;
   transition: width .9s ease;
 }
 
-/* Insights */
+/* ---------- Insights ---------- */
 .sectionGrid { display: grid; gap: 18px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, .2); }
+tr:hover td { background: rgba(255, 255, 255, .06); }
 .pill {
   display: inline-block;
   padding: 6px 12px;
@@ -409,14 +530,21 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
   border-radius: 12px;
   margin-top: 10px;
   font-size: 14px;
+  animation: pulseAlert 2s ease-in-out infinite;
+}
+@keyframes pulseAlert {
+  50% { box-shadow: 0 0 0 6px rgba(255, 60, 50, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 60, 50, .4); }
 }
 
-/* Updates */
+/* ---------- Updates ---------- */
 .update {
   border-left: 3px solid var(--accent);
   padding: 4px 0 4px 14px;
   margin-bottom: 16px;
+  transition: transform .3s ease;
 }
+.update:hover { transform: translateX(4px); }
 .update .meta {
   font-size: 12px;
   opacity: .8;
@@ -433,9 +561,18 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
 .update h3 { margin: 6px 0 4px; font-size: 17px; }
 .update p { margin: 0; opacity: .9; font-size: 14px; }
 
-/* Small screens */
+/* ---------- Small screens ---------- */
 @media (max-width: 600px) {
   .hero { padding: 16px; }
   #temp { font-size: 56px; }
   .brand { font-size: 19px; }
+  body::before { width: 300px; height: 300px; top: -120px; right: -120px; }
+}
+
+/* ---------- Respect "reduce motion" settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

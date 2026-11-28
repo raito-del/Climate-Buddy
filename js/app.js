@@ -11,16 +11,29 @@ const headTrack = $('headTrack');
 const pupilL = $('pupilL');
 const pupilR = $('pupilR');
 
+const REFRESH_MINUTES = 10;
+
 /* ---------- Temperature bands ---------- */
 const BANDS = [
-  { max: 0,        theme: 'theme-freezing', label: 'Freezing',   mood: 'freezing' },
-  { max: 10,       theme: 'theme-verycold', label: 'Very cold',  mood: 'verycold' },
-  { max: 17,       theme: 'theme-cool',     label: 'Cool',       mood: 'cool' },
-  { max: 24,       theme: 'theme-mild',     label: 'Mild',       mood: 'mild' },
-  { max: 29,       theme: 'theme-warm',     label: 'Warm',       mood: 'warm' },
-  { max: 34,       theme: 'theme-hot',      label: 'Hot',        mood: 'hot' },
+  { max: 0,        theme: 'theme-freezing', label: 'Freezing',    mood: 'freezing' },
+  { max: 10,       theme: 'theme-verycold', label: 'Very cold',   mood: 'verycold' },
+  { max: 17,       theme: 'theme-cool',     label: 'Cool',        mood: 'cool' },
+  { max: 24,       theme: 'theme-mild',     label: 'Mild',        mood: 'mild' },
+  { max: 29,       theme: 'theme-warm',     label: 'Warm',        mood: 'warm' },
+  { max: 34,       theme: 'theme-hot',      label: 'Hot',         mood: 'hot' },
   { max: Infinity, theme: 'theme-heatwave', label: 'Heatwave 🔥', mood: 'heatwave' }
 ];
+
+/* Short note shown under the temperature, per mood */
+const MOOD_NOTES = {
+  freezing: 'Bundle up. Your panda is shivering.',
+  verycold: 'Cold out there. Grab a warm drink.',
+  cool:     'Light jacket weather.',
+  mild:     'Pleasant day. Enjoy the fresh air.',
+  warm:     'Warm day. Stay in the shade when you can.',
+  hot:      'Hot! Drink water every hour.',
+  heatwave: 'Heatwave alert. Stay indoors and stay hydrated.'
+};
 
 /* ---------- Panda expression and outfit per mood ---------- */
 const MOODS = {
@@ -41,9 +54,11 @@ const MOODS = {
 };
 
 /* ---------- State ---------- */
-let mode = 'demo';   // 'demo' or 'live'
-let demoT = 22;      // slider temperature in demo mode
-let wx = null;       // { current: {...}, daily: [yesterday, today, +1 ... +7] }
+let mode = 'demo';     // 'demo' or 'live'
+let demoT = 22;        // slider temperature in demo mode
+let wx = null;         // { current: {...}, daily: [yesterday, today, +1 ... +7] }
+let liveCoords = null; // { la, lo } once location is known
+let refreshTimer = null;
 let pose = 'stand';
 let curMood = MOODS.mild;
 
@@ -72,6 +87,14 @@ function rainVerdict(d) {
   return { text: '☀️ No rain expected' };
 }
 
+function uvLabel(uv) {
+  if (uv < 3) return 'Low';
+  if (uv < 6) return 'Moderate';
+  if (uv < 8) return 'High';
+  if (uv < 11) return 'Very high';
+  return 'Extreme';
+}
+
 function dateStr(offsetDays) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
@@ -80,6 +103,10 @@ function dateStr(offsetDays) {
 
 function dayName(iso, opts) {
   return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opts || { weekday: 'long' });
+}
+
+function clock(date) {
+  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
 function card(title, value, sub) {
@@ -98,10 +125,12 @@ function makeDemo(t) {
     const prob = i === 0 ? 10 : Math.round(Math.random() * 90);
     const rain = prob > 55 ? +(Math.random() * 16).toFixed(1) : 0;
     const code = rain > 8 ? 63 : rain > 0 ? 61 : prob > 35 ? 2 : prob > 20 ? 1 : 0;
-    daily.push({ date: dateStr(i), max, min, rain, prob, code });
+    const uv = Math.round(3 + Math.random() * 6);
+    daily.push({ date: dateStr(i), max, min, rain, prob, code, uv, sunrise: '06:10', sunset: '17:25' });
   }
   const current = {
     t,
+    feels: Math.round(t + 1),
     h: Math.round(50 + Math.random() * 30),
     rain: 0,
     wind: Math.round(6 + Math.random() * 12),
@@ -113,8 +142,8 @@ function makeDemo(t) {
 // Live data: Open-Meteo (free, no API key)
 async function fetchLive(la, lo) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}` +
-    `&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
-    `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
+    `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,uv_index_max,sunrise,sunset` +
     `&past_days=1&forecast_days=8&timezone=auto`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('Weather request failed');
@@ -123,6 +152,7 @@ async function fetchLive(la, lo) {
   return {
     current: {
       t: c.temperature_2m,
+      feels: c.apparent_temperature,
       h: c.relative_humidity_2m,
       rain: c.precipitation,
       wind: c.wind_speed_10m,
@@ -134,9 +164,25 @@ async function fetchLive(la, lo) {
       min: d.temperature_2m_min[i],
       rain: d.precipitation_sum[i] ?? 0,
       prob: d.precipitation_probability_max[i] ?? 0,
-      code: d.weather_code[i]
+      code: d.weather_code[i],
+      uv: d.uv_index_max[i] ?? 0,
+      sunrise: (d.sunrise[i] || '').slice(11, 16),
+      sunset: (d.sunset[i] || '').slice(11, 16)
     }))
   };
+}
+
+// Place name from coordinates (BigDataCloud, free, no API key)
+async function getPlaceName(la, lo) {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);
+    if (!res.ok) return null;
+    const j = await res.json();
+    const parts = [j.locality || j.city, j.principalSubdivision, j.countryName].filter(Boolean);
+    return parts.length ? parts.join(', ') : null;
+  } catch (err) {
+    return null;
+  }
 }
 
 /* ---------- Mode switch (DEMO / LIVE) ---------- */
@@ -147,6 +193,7 @@ function setMode(m) {
   $('demoSlider').style.display = m === 'demo' ? 'block' : 'none';
 
   if (m === 'demo') {
+    stopAutoRefresh();
     wx = makeDemo(demoT);
     $('loc').textContent = 'Demo mode: simulated data';
     render();
@@ -162,27 +209,55 @@ function requestLive() {
     return;
   }
   $('loc').textContent = 'Finding your location…';
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const la = pos.coords.latitude.toFixed(3);
-    const lo = pos.coords.longitude.toFixed(3);
-    try {
-      wx = await fetchLive(la, lo);
-      $('loc').textContent = `Live data · Lat ${la}, Lon ${lo}`;
-      render();
-    } catch (err) {
-      $('loc').textContent = 'Could not load live data. Showing demo data.';
-      setMode('demo');
-    }
+  navigator.geolocation.getCurrentPosition(pos => {
+    liveCoords = {
+      la: pos.coords.latitude.toFixed(3),
+      lo: pos.coords.longitude.toFixed(3)
+    };
+    loadLive(true);
+    startAutoRefresh();
   }, () => {
     $('loc').textContent = 'Location permission was not given. Showing demo data.';
     setMode('demo');
   }, { timeout: 10000 });
 }
 
+// Loads weather and place name. "initial" = first load, so a failure falls back to demo.
+async function loadLive(initial) {
+  if (!liveCoords) return;
+  const { la, lo } = liveCoords;
+  try {
+    const [data, place] = await Promise.all([fetchLive(la, lo), getPlaceName(la, lo)]);
+    wx = data;
+    const name = place || `Lat ${la}, Lon ${lo}`;
+    $('loc').textContent = `📍 ${name} · Updated ${clock(new Date())} · auto-refresh every ${REFRESH_MINUTES} min`;
+    render();
+  } catch (err) {
+    if (initial) {
+      $('loc').textContent = 'Could not load live data. Showing demo data.';
+      setMode('demo');
+    } else {
+      $('loc').textContent += ' · Refresh failed, will try again';
+    }
+  }
+}
+
+function startAutoRefresh() {
+  stopAutoRefresh();
+  refreshTimer = setInterval(() => {
+    if (mode === 'live') loadLive(false);
+  }, REFRESH_MINUTES * 60 * 1000);
+}
+
+function stopAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+
 $('modeSwitch').addEventListener('change', e => setMode(e.target.checked ? 'demo' : 'live'));
 $('locBtn').addEventListener('click', () => {
   if (mode !== 'live') setMode('live');
-  else requestLive();
+  else loadLive(false);
 });
 
 /* ---------- Rendering ---------- */
@@ -217,14 +292,18 @@ function render() {
   const today = wx.daily[1];
   const yest = wx.daily[0];
   const info = wxInfo(c.code);
+  const band = bandFor(Math.round(c.t));
 
-  applyMood(Math.round(c.t), mode === 'demo' ? 'Demo data' : 'Live data');
+  applyMood(Math.round(c.t), MOOD_NOTES[band.mood]);
 
   $('todayStats').innerHTML = [
     card('Right now', `${info[0]} ${info[1]}`, `Temperature ${Math.round(c.t)}°C`),
+    card('Feels like', `${Math.round(c.feels)}°C`, 'Includes humidity and wind'),
     card('Humidity', `${c.h}%`, 'Relative humidity'),
     card('Wind', `${Math.round(c.wind)} km/h`, 'Wind speed'),
+    card('UV index', `${Math.round(today.uv)}`, `${uvLabel(today.uv)} today`),
     card('Rain chance today', `${today.prob}%`, rainVerdict(today).text),
+    card('Sunrise / Sunset', `${today.sunrise} / ${today.sunset}`, 'Local time'),
     card('Today', `${Math.round(today.max)}° / ${Math.round(today.min)}°`, `High / Low · Rain ${today.rain} mm`),
     card('Yesterday', `${Math.round(yest.max)}° / ${Math.round(yest.min)}°`, `Rain ${yest.rain} mm · ${rainVerdict(yest).text}`)
   ].join('');
