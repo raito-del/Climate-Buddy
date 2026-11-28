@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Climate Buddy</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-mild">
+<div class="app">
+
+  <header class="top">
+    <div class="brand">🐼 Climate Buddy<small>Weather, mood, and updates</small></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="week">7-Day Forecast</button>
+      <button class="tab" data-tab="insights">Insights</button>
+      <button class="tab" data-tab="updates">Updates</button>
+    </nav>
+    <div class="modeBox">
+      <span id="modeLabel">DEMO</span>
+      <label class="switch" title="Demo / Live">
+        <input type="checkbox" id="modeSwitch" checked>
+        <span></span>
+      </label>
+    </div>
+  </header>
+  <div id="loc" class="locline"></div>
+
+  <!-- TODAY -->
+  <section id="tab-today" class="page active">
+    <section class="hero">
+      <div class="stage" id="stage">
+        <svg id="panda" viewBox="0 0 300 400" aria-label="Climate Buddy panda">
+          <defs>
+            <radialGradient id="gW" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d6dc"/></radialGradient>
+            <radialGradient id="gB" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+            <radialGradient id="gEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e2e8"/></radialGradient>
+            <linearGradient id="jacketG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style="stop-color:var(--vest)"/>
+              <stop offset="1" style="stop-color:var(--vest-dark)"/>
+            </linearGradient>
+            <linearGradient id="lensG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2b2f3a"/><stop offset="1" stop-color="#07080b"/>
+            </linearGradient>
+            <pattern id="wool" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#b8352b"/>
+              <path d="M0 2 H8 M0 6 H8" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/>
+              <path d="M2 0 V8 M6 0 V8" stroke="rgba(0,0,0,.14)" stroke-width="1"/>
+            </pattern>
+            <pattern id="straw" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#f0c95a"/>
+              <circle cx="2" cy="2" r="1" fill="#d9a72e"/><circle cx="5" cy="5" r="1" fill="#e7b944"/>
+            </pattern>
+            <clipPath id="ctStand"><ellipse cx="150" cy="250" rx="74" ry="96"/></clipPath>
+            <clipPath id="ctSit"><ellipse cx="150" cy="262" rx="84" ry="86"/></clipPath>
+            <clipPath id="lensL"><rect x="100" y="104" width="44" height="30" rx="14"/></clipPath>
+            <clipPath id="lensR"><rect x="156" y="104" width="44" height="30" rx="14"/></clipPath>
+          </defs>
+
+          <ellipse cx="150" cy="388" rx="92" ry="10" fill="#000" opacity=".3"/>
+
+          <g id="figure" class="stand">
+            <!-- STANDING -->
+            <g id="pose-stand" class="pose">
+              <ellipse cx="116" cy="342" rx="32" ry="44" fill="url(#gB)"/>
+              <ellipse cx="184" cy="342" rx="32" ry="44" fill="url(#gB)"/>
+              <ellipse cx="116" cy="380" rx="26" ry="11" fill="#111216"/>
+              <ellipse cx="184" cy="380" rx="26" ry="11" fill="#111216"/>
+              <g class="breathe"><ellipse cx="150" cy="250" rx="74" ry="96" fill="url(#gW)"/></g>
+              <path d="M92 205 Q62 258 74 286" stroke="#141418" stroke-width="30" stroke-linecap="round" fill="none"/>
+              <path d="M208 205 Q238 258 226 286" stroke="#141418" stroke-width="30" stroke-linecap="round" fill="none"/>
+              <g class="eq" data-eq="jacket">
+                <g clip-path="url(#ctStand)">
+                  <rect x="60" y="176" width="180" height="180" fill="url(#jacketG)"/>
+                  <path d="M60 220 H240 M60 256 H240 M60 292 H240 M60 328 H240" stroke="rgba(0,0,0,.22)" stroke-width="3"/>
+                  <path d="M150 180 V340" stroke="#e8e8ec" stroke-width="2" stroke-dasharray="4 3"/>
+                </g>
+                <path d="M112 176 L150 214 L188 176 L196 188 L150 236 L104 188 Z" style="fill:var(--vest-dark)"/>
+                <path d="M92 205 Q62 258 74 286" stroke="url(#jacketG)" stroke-width="34" stroke-linecap="round" fill="none"/>
+                <path d="M208 205 Q238 258 226 286" stroke="url(#jacketG)" stroke-width="34" stroke-linecap="round" fill="none"/>
+              </g>
+              <ellipse cx="76" cy="302" rx="13" ry="12" fill="url(#gB)"/>
+              <ellipse cx="224" cy="302" rx="13" ry="12" fill="url(#gB)"/>
+            </g>
+
+            <!-- SITTING -->
+            <g id="pose-sit" class="pose">
+              <ellipse cx="100" cy="340" rx="50" ry="36" fill="url(#gB)"/>
+              <ellipse cx="200" cy="340" rx="50" ry="36" fill="url(#gB)"/>
+              <ellipse cx="96" cy="368" rx="26" ry="12" fill="#111216"/>
+              <ellipse cx="204" cy="368" rx="26" ry="12" fill="#111216"/>
+              <g class="breathe"><ellipse cx="150" cy="262" rx="84" ry="86" fill="url(#gW)"/></g>
+              <path d="M88 220 Q78 270 110 292" stroke="#141418" stroke-width="30" stroke-linecap="round" fill="none"/>
+              <path d="M212 220 Q222 270 190 292" stroke="#141418" stroke-width="30" stroke-linecap="round" fill="none"/>
+              <g class="eq" data-eq="jacket">
+                <g clip-path="url(#ctSit)">
+                  <rect x="60" y="176" width="180" height="180" fill="url(#jacketG)"/>
+                  <path d="M60 220 H240 M60 256 H240 M60 292 H240 M60 328 H240" stroke="rgba(0,0,0,.22)" stroke-width="3"/>
+                  <path d="M150 180 V340" stroke="#e8e8ec" stroke-width="2" stroke-dasharray="4 3"/>
+                </g>
+                <path d="M112 176 L150 214 L188 176 L196 188 L150 236 L104 188 Z" style="fill:var(--vest-dark)"/>
+                <path d="M88 220 Q78 270 110 292" stroke="url(#jacketG)" stroke-width="34" stroke-linecap="round" fill="none"/>
+                <path d="M212 220 Q222 270 190 292" stroke="url(#jacketG)" stroke-width="34" stroke-linecap="round" fill="none"/>
+              </g>
+              <ellipse cx="110" cy="298" rx="13" ry="12" fill="url(#gB)"/>
+              <ellipse cx="190" cy="298" rx="13" ry="12" fill="url(#gB)"/>
+            </g>
+
+            <!-- Scarf (shared) -->
+            <g class="eq" data-eq="scarf">
+              <path d="M98 184 Q150 210 202 184" stroke="url(#wool)" stroke-width="20" fill="none" stroke-linecap="round"/>
+              <path d="M98 184 Q150 210 202 184" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="5 6" fill="none"/>
+              <path d="M184 196 Q196 222 190 252 L207 254 Q214 222 204 190 Z" fill="url(#wool)"/>
+              <path d="M186 214 L205 216 M188 232 L207 234" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+            </g>
+
+            <!-- Towel (shared) -->
+            <g class="eq" data-eq="towel">
+              <g class="towelSway" style="transform-origin: 100px 186px;">
+                <path d="M80 186 Q98 178 116 190 L110 262 L92 258 Z" fill="#fafafa" stroke="#cfd3da"/>
+                <path d="M84 206 L112 210 M86 224 L111 228 M88 242 L110 246" stroke="#b7bec9" stroke-width="1.5"/>
+              </g>
+            </g>
+
+            <!-- Held items -->
+            <g id="held">
+              <g class="eq" data-eq="fan">
+                <g class="fanWobble">
+                  <path d="M232 306 L250 252 Q272 238 292 262 L258 304 Z" fill="#fff6dc" stroke="#d9b870" stroke-width="2"/>
+                  <path d="M232 306 L256 250 M232 306 L270 246 M232 306 L284 258" stroke="#d9b870" stroke-width="1.5"/>
+                </g>
+                <ellipse cx="232" cy="306" rx="8" ry="7" fill="#141418"/>
+              </g>
+              <g class="eq" data-eq="cocoa">
+                <rect x="222" y="270" width="24" height="30" rx="4" fill="#ffffff"/>
+                <path d="M246 278 q10 0 0 12" stroke="#ffffff" stroke-width="4" fill="none"/>
+                <ellipse cx="234" cy="272" rx="11" ry="3" fill="#6b3f22"/>
+                <path class="steam" d="M230 262 q-6 -8 0 -16 q6 -8 0 -16" stroke="#fff" stroke-width="2.5" fill="none"/>
+                <path class="steam s2" d="M238 262 q6 -8 0 -16 q-6 -8 0 -16" stroke="#fff" stroke-width="2.5" fill="none"/>
+              </g>
+              <g class="eq" data-eq="bottle">
+                <rect x="224" y="250" width="14" height="44" rx="6" fill="#6fc3ff" opacity=".9"/>
+                <rect x="226" y="242" width="10" height="10" rx="2" fill="#2e86c1"/>
+                <circle class="drip" cx="222" cy="262" r="1.8" fill="#ffffff"/>
+                <circle class="drip d2" cx="240" cy="272" r="1.6" fill="#ffffff"/>
+              </g>
+              <g class="eq" data-eq="ice">
+                <path d="M222 258 L244 258 L240 292 L226 292 Z" fill="rgba(200,240,255,.85)" stroke="#8fd8ef"/>
+                <rect class="bobSoft" x="226" y="264" width="8" height="8" rx="1.5" fill="#ffffff" opacity=".8"/>
+                <rect class="bobSoft" x="232" y="276" width="7" height="7" rx="1.5" fill="#ffffff" opacity=".7"/>
+                <path d="M244 266 q12 -4 16 -14" stroke="#ff6b6b" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <!-- Neck sweat (shared) -->
+            <g class="eq" data-eq="sweat">
+              <path class="sweatDrop" d="M120 200 q6 10 0 14 q-6 -4 0 -14 Z" fill="#9fe3ff"/>
+            </g>
+
+            <!-- HEAD -->
+            <g id="headPose">
+              <g id="headTrack">
+                <circle cx="84" cy="66" r="24" fill="url(#gB)"/>
+                <circle cx="216" cy="66" r="24" fill="url(#gB)"/>
+                <ellipse cx="150" cy="118" rx="82" ry="68" fill="url(#gW)"/>
+                <ellipse cx="112" cy="116" rx="30" ry="34" transform="rotate(-18 112 116)" fill="url(#gB)"/>
+                <ellipse cx="188" cy="116" rx="30" ry="34" transform="rotate(18 188 116)" fill="url(#gB)"/>
+
+                <ellipse cx="118" cy="116" rx="17" ry="18" fill="url(#gEye)"/>
+                <g class="pupil" id="pupilL">
+                  <circle cx="119" cy="117" r="10" fill="#101014"/>
+                  <circle cx="123" cy="112" r="3" fill="#ffffff"/>
+                </g>
+                <g class="lidwrap"><ellipse cx="118" cy="116" rx="17.5" ry="18.5" fill="#141418"/></g>
+                <ellipse class="blink" cx="118" cy="116" rx="17.5" ry="18.5" fill="#141418"/>
+
+                <ellipse cx="182" cy="116" rx="17" ry="18" fill="url(#gEye)"/>
+                <g class="pupil" id="pupilR">
+                  <circle cx="181" cy="117" r="10" fill="#101014"/>
+                  <circle cx="185" cy="112" r="3" fill="#ffffff"/>
+                </g>
+                <g class="lidwrap"><ellipse cx="182" cy="116" rx="17.5" ry="18.5" fill="#141418"/></g>
+                <ellipse class="blink" cx="182" cy="116" rx="17.5" ry="18.5" fill="#141418"/>
+
+                <path d="M139 138 Q150 130 161 138 Q156 150 150 151 Q144 150 139 138 Z" fill="#141418"/>
+                <ellipse class="cheek" cx="104" cy="160" rx="11" ry="7" fill="#ff8fa0"/>
+                <ellipse class="cheek" cx="196" cy="160" rx="11" ry="7" fill="#ff8fa0"/>
+
+                <path id="mouth" d="M132 166 Q150 188 168 166"/>
+
+                <g class="eq" data-eq="beanie">
+                  <path d="M68 82 Q150 2 232 82 L230 98 Q150 66 70 98 Z" fill="url(#wool)"/>
+                  <path d="M70 90 Q150 68 230 90 L231 104 Q150 76 69 104 Z" fill="#8e2a22"/>
+                  <g class="bobSoft"><circle cx="150" cy="20" r="13" fill="#f7f1e3"/></g>
+                </g>
+
+                <g class="eq" data-eq="sunhat">
+                  <ellipse cx="150" cy="60" rx="100" ry="15" fill="url(#straw)"/>
+                  <path d="M92 60 Q150 -14 208 60 Z" fill="url(#straw)"/>
+                  <rect x="92" y="52" width="116" height="8" fill="#2e86c1"/>
+                </g>
+
+                <g class="eq" data-eq="flower">
+                  <g class="sway" style="transform-origin: 222px 70px;">
+                    <circle cx="216" cy="52" r="6" fill="#ff9cc4"/>
+                    <circle cx="228" cy="52" r="6" fill="#ff9cc4"/>
+                    <circle cx="214" cy="64" r="6" fill="#ff9cc4"/>
+                    <circle cx="230" cy="64" r="6" fill="#ff9cc4"/>
+                    <circle cx="222" cy="70" r="6" fill="#ff9cc4"/>
+                    <circle cx="222" cy="60" r="4.5" fill="#ffe066"/>
+                  </g>
+                </g>
+
+                <g class="eq" data-eq="leaf">
+                  <g class="flutter" style="transform-origin: 70px 60px;">
+                    <path d="M70 60 Q48 40 62 18 Q84 34 70 60 Z" fill="#6ec06e"/>
+                    <path d="M70 60 Q62 44 62 22" stroke="#4e9a4e" stroke-width="1.5" fill="none"/>
+                  </g>
+                </g>
+
+                <g class="eq" data-eq="shades">
+                  <rect x="100" y="104" width="44" height="30" rx="14" fill="url(#lensG)" stroke="#1b1d24" stroke-width="3"/>
+                  <rect x="156" y="104" width="44" height="30" rx="14" fill="url(#lensG)" stroke="#1b1d24" stroke-width="3"/>
+                  <g clip-path="url(#lensL)"><rect class="sheen" x="90" y="98" width="10" height="44" fill="#ffffff" opacity=".35"/></g>
+                  <g clip-path="url(#lensR)"><rect class="sheen" x="146" y="98" width="10" height="44" fill="#ffffff" opacity=".35"/></g>
+                  <rect x="144" y="112" width="12" height="5" fill="#1b1d24"/>
+                </g>
+
+                <g class="eq" data-eq="sweat">
+                  <path class="sweatDrop d2" d="M226 84 q9 16 0 22 q-9 -6 0 -22 Z" fill="#9fe3ff"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- Snow (freezing) -->
+            <g class="eq" data-eq="snow">
+              <circle class="snowflake" cx="40" cy="10" r="3" fill="#fff" style="animation-delay:0s"/>
+              <circle class="snowflake" cx="90" cy="30" r="2.5" fill="#fff" style="animation-delay:.8s"/>
+              <circle class="snowflake" cx="210" cy="20" r="3" fill="#fff" style="animation-delay:1.5s"/>
+              <circle class="snowflake" cx="262" cy="50" r="2.5" fill="#fff" style="animation-delay:2.1s"/>
+              <circle class="snowflake" cx="60" cy="90" r="2" fill="#fff" style="animation-delay:.4s"/>
+              <circle class="snowflake" cx="280" cy="120" r="2.5" fill="#fff" style="animation-delay:1.2s"/>
+            </g>
+          </g>
+        </svg>
+        <div class="hint">Drag the panda to move it</div>
+      </div>
+
+      <div class="readout">
+        <div id="temp">--°C</div>
+        <div id="label">Mild</div>
+        <div id="meta"></div>
+        <div class="controls">
+          <button id="poseSit">🪑 Sit</button>
+          <button id="poseStand" class="active">🧍 Stand</button>
+          <button id="resetPos">↺ Reset position</button>
+          <button id="locBtn">📍 My location</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="demoSlider" class="card">
+      <label>Demo temperature: <strong id="sliderVal">22</strong>°C</label>
+      <input type="range" id="slider" min="-5" max="45" value="22" step="1">
+      <p class="muted">In demo mode, use this slider to change the theme, panda, and forecast.</p>
+    </div>
+
+    <div id="todayStats" class="grid"></div>
+  </section>
+
+  <!-- 7-DAY FORECAST -->
+  <section id="tab-week" class="page">
+    <div class="card">
+      <h2>Yesterday, today, and the next 7 days</h2>
+      <p class="muted">Rain outlook, high and low temperatures, rainfall amount, and chance of rain.</p>
+    </div>
+    <div id="week" class="weekGrid"></div>
+    <div class="card">
+      <h2>Chance of rain</h2>
+      <div id="rainBars"></div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="tab-insights" class="page">
+    <div class="sectionGrid">
+      <div class="card">
+        <h2>1. Upload weather data</h2>
+        <p class="muted">CSV format: <code>date,temperature,rainfall,humidity</code> (date as YYYY-MM-DD)</p>
+        <div class="row">
+          <input type="file" id="file" accept=".csv,.txt">
+          <button id="sample">Show sample data</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>2. Monthly averages</h2>
+        <div id="monthly"><p class="muted">Upload a file or show sample data.</p></div>
+      </div>
+      <div class="card">
+        <h2>3. Hottest and coldest days</h2>
+        <div id="extremes"></div>
+      </div>
+      <div class="card">
+        <h2>4. Heatwave detection</h2>
+        <p class="muted">A heatwave is 3 or more consecutive days at 35°C or above.</p>
+        <div id="heat"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPDATES -->
+  <section id="tab-updates" class="page">
+    <div class="card">
+      <h2>Latest updates</h2>
+      <p class="muted">New features and changes will appear here.</p>
+    </div>
+    <div class="card" id="updates"></div>
+  </section>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
